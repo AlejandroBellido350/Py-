@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
+    <title>PY OS v9.0 · BELLIDO INDUSTRIES</title>
+    
+    <!-- Fuentes & Librerías -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Piper TTS WebAssembly -->
+    <script src="https://cdn.jsdelivr.net/npm/piper-tts-web@0.3.0/dist/piper-tts-web.min.js"></script>
+    
+    <style>
+        /* ========================================================================== */
+        /* NÚCLEO GRÁFICO BELLIDO INDUSTRIES v9.0 - MÓVIL & BLANCO/AZUL               */
+        /* ========================================================================== */
+        :root {
+            --bg-primary: #f5f9ff;
+            --bg-secondary: #ffffff;
+            --text-primary: #0b1c3a;
+            --text-secondary: #3a5a8c;
+            --accent-blue: #0055ff;
+            --accent-cyan: #00a6ff;
+            --accent-light: #80b9ff;
+            --user-bubble: #e6f0ff;
+            --ai-bubble: #ffffff;
+            --border-light: 1px solid rgba(0, 85, 255, 0.15);
+            --shadow-sm: 0 6px 14px rgba(0, 85, 255, 0.06);
+            --shadow-md: 0 12px 28px rgba(0, 85, 255, 0.1);
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            height: 100dvh;
+            width: 100%;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            overflow: hidden;
+            user-select: none;
+            touch-action: pan-x pan-y;
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            transition: opacity 0.4s cubic-bezier(0.2, 0.9, 0.4, 1), transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1);
+            z-index: 10;
+        }
+
+        .hidden {
+            opacity: 0 !important;
+            transform: scale(1.02);
+            pointer-events: none !important;
+            visibility: hidden;
+        }
+
+        /* ===== LOCK SCREEN ===== */
+        #lock-screen {
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #e3edfe 100%);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .lock-title {
+            font-weight: 700;
+            font-size: 32px;
+            letter-spacing: 4px;
+            margin-bottom: 12px;
+            text-align: center;
+            color: var(--accent-blue);
+            text-shadow: 0 4px 12px rgba(0,85,255,0.15);
+        }
+
+        .retina-scan {
+            width: 260px;
+            height: 2px;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 28px var(--accent-blue);
+            animation: scan 2.8s infinite ease-in-out;
+            margin-bottom: 36px;
+        }
+
+        @keyframes scan {
+            0%, 100% { transform: translateY(-35px); opacity: 0.6; }
+            50% { transform: translateY(35px); opacity: 1; }
+        }
+
+        #pin-display { display: flex; gap: 22px; margin-bottom: 44px; }
+        .pin-dot {
+            width: 22px; height: 22px;
+            border: 2.5px solid var(--accent-blue);
+            border-radius: 50%;
+            transition: 0.2s;
+            background: transparent;
+        }
+        .pin-dot.active {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 18px var(--accent-blue);
+            border-color: var(--accent-cyan);
+            transform: scale(1.1);
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            width: min(340px, 88vw);
+        }
+
+        .num-btn {
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            max-width: 100px;
+            justify-self: center;
+            border-radius: 50%;
+            border: 1px solid rgba(0,85,255,0.25);
+            background: var(--bg-secondary);
+            color: var(--accent-blue);
+            font-size: 32px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.12s;
+            box-shadow: var(--shadow-sm);
+            min-width: 72px;
+            min-height: 72px;
+            backdrop-filter: blur(4px);
+        }
+        .num-btn:active {
+            background: var(--accent-blue);
+            color: white;
+            transform: scale(0.88);
+            box-shadow: 0 0 28px var(--accent-blue);
+        }
+
+        /* ===== MAIN UI ===== */
+        #main-ui { background: var(--bg-primary); }
+
+        /* Telemetría deslizable */
+        #telemetry-bar {
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none;
+            gap: 20px;
+            padding: 14px 20px;
+            padding-top: calc(14px + var(--safe-top));
+            background: var(--bg-secondary);
+            border-bottom: 1px solid rgba(0,85,255,0.1);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            scroll-snap-type: x mandatory;
+        }
+        #telemetry-bar::-webkit-scrollbar { display: none; }
+        .tel-item {
+            display: flex;
+            flex-direction: column;
+            min-width: 75px;
+            border-left: 1px solid rgba(0,85,255,0.2);
+            padding-left: 14px;
+            scroll-snap-align: start;
+        }
+        .tel-label {
+            color: var(--text-secondary);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .tel-val { color: var(--accent-blue); font-weight: 700; }
+
+        /* Orbe */
+        #orb-sector {
+            height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 5px 0;
+        }
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px dashed rgba(0,85,255,0.2);
+            animation: rotate linear infinite;
+        }
+        .ring-1 { width: 190px; height: 190px; border-top: 3px solid var(--accent-blue); border-right: 2px solid var(--accent-cyan); animation-duration: 14s; }
+        .ring-2 { width: 140px; height: 140px; border-bottom: 2px solid var(--accent-cyan); border-left: 1px solid var(--accent-blue); animation-duration: 9s; animation-direction: reverse; }
+        .ring-3 { width: 90px; height: 90px; border: 2px solid rgba(0,85,255,0.4); animation-duration: 5s; }
+        .main-orb {
+            width: 85px; height: 85px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff, var(--accent-blue) 80%);
+            box-shadow: 0 0 35px var(--accent-blue);
+            transition: 0.25s;
+            cursor: pointer;
+            z-index: 5;
+        }
+        .main-orb.active { scale: 1.25; box-shadow: 0 0 55px var(--accent-cyan); }
+        .main-orb.thinking {
+            background: radial-gradient(circle at 30% 30%, #fff, var(--accent-cyan) 80%);
+            box-shadow: 0 0 65px var(--accent-cyan);
+            animation: pulse-think 1.2s infinite alternate;
+        }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes pulse-think { from { opacity: 0.9; transform: scale(1); } to { opacity: 1; transform: scale(1.05); } }
+
+        /* Widget Hoy */
+        #today-widget {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(0,85,255,0.15);
+            border-radius: 60px;
+            padding: 12px 22px;
+            margin: 0 16px 10px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(8px);
+        }
+        .widget-icon { font-size: 26px; }
+        .widget-text { flex: 1; color: var(--text-primary); font-weight: 500; font-size: 14px; }
+        .widget-count {
+            background: var(--accent-blue);
+            color: white;
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* Chat */
+        #chat-wrapper { flex: 1; display: flex; overflow: hidden; position: relative; }
+        #chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            scrollbar-width: thin;
+            background: var(--bg-primary);
+            -webkit-overflow-scrolling: touch;
+        }
+        .message { max-width: 88%; animation: msgIn 0.25s ease; }
+        @keyframes msgIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .msg-ai { align-self: flex-start; }
+        .msg-user { align-self: flex-end; }
+        .bubble {
+            padding: 16px 18px;
+            border-radius: 24px;
+            font-size: 15px;
+            line-height: 1.5;
+            word-break: break-word;
+            box-shadow: var(--shadow-sm);
+        }
+        .msg-ai .bubble {
+            background: var(--ai-bubble);
+            border: 1px solid rgba(0,85,255,0.1);
+            border-bottom-left-radius: 8px;
+            color: var(--text-primary);
+        }
+        .msg-user .bubble {
+            background: var(--accent-blue);
+            color: white;
+            border-bottom-right-radius: 8px;
+        }
+        .sender-name {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            margin-bottom: 6px;
+            opacity: 0.75;
+            letter-spacing: 1.2px;
+            color: var(--text-secondary);
+        }
+
+        /* Input */
+        #input-panel {
+            padding: 14px 18px;
+            padding-bottom: calc(14px + var(--safe-bottom));
+            background: var(--bg-secondary);
+            border-top: 1px solid rgba(0,85,255,0.1);
+        }
+        .input-box {
+            display: flex;
+            background: var(--bg-primary);
+            border: 1.8px solid rgba(0,85,255,0.25);
+            border-radius: 80px;
+            padding: 6px 10px 6px 22px;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+        #user-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            outline: none;
+            font-family: var(--font-main);
+            font-size: 16px;
+            padding: 12px 0;
+        }
+        .action-btn {
+            background: transparent;
+            border: none;
+            color: var(--accent-blue);
+            font-size: 26px;
+            cursor: pointer;
+            padding: 10px;
+            min-width: 52px;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.15s;
+            border-radius: 50%;
+        }
+        .action-btn:active { background: rgba(0,85,255,0.12); transform: scale(0.88); }
+
+        #voice-wave { display: flex; align-items: center; gap: 4px; margin-right: 6px; }
+        .wave-bar { width: 4px; height: 14px; background: var(--accent-blue); border-radius: 4px; transition: height 0.1s; }
+        .listening .wave-bar { animation: wave 0.7s infinite alternate; }
+        @keyframes wave { from { height: 6px; } to { height: 24px; } }
+
+        /* Toolbar con snap */
+        #toolbar {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 10px;
+            padding: 12px 18px;
+            padding-bottom: calc(12px + var(--safe-bottom));
+            background: var(--bg-secondary);
+            border-top: 1px solid rgba(0,85,255,0.1);
+            scrollbar-width: none;
+        }
+        #toolbar::-webkit-scrollbar { display: none; }
+        .tool-btn {
+            scroll-snap-align: start;
+            background: var(--bg-primary);
+            border: 1px solid rgba(0,85,255,0.25);
+            color: var(--accent-blue);
+            padding: 12px 22px;
+            border-radius: 60px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            min-height: 52px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.15s;
+        }
+        .tool-btn:active { background: var(--accent-blue); color: white; border-color: var(--accent-blue); }
+
+        /* Panel lateral */
+        .side-panel {
+            position: absolute;
+            top: 0; right: 0;
+            width: 100%; max-width: 450px;
+            height: 100%;
+            background: var(--bg-secondary);
+            border-left: 1px solid rgba(0,85,255,0.2);
+            z-index: 300;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -10px 0 40px rgba(0,0,0,0.05);
+            touch-action: pan-y;
+        }
+        .side-panel.open { transform: translateX(0); }
+        .panel-header {
+            padding: 22px 20px;
+            padding-top: calc(22px + var(--safe-top));
+            border-bottom: 1px solid rgba(0,85,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-size: 20px;
+        }
+        .panel-content { flex: 1; overflow-y: auto; padding: 20px; -webkit-overflow-scrolling: touch; }
+        .close-panel-btn {
+            background: none;
+            border: 1.5px solid rgba(0,85,255,0.3);
+            color: var(--accent-blue);
+            font-size: 24px;
+            width: 52px; height: 52px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Calendario */
+        .calendar-header { display: flex; justify-content: space-between; margin-bottom: 18px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+        .calendar-day {
+            text-align: center;
+            padding: 14px 4px;
+            border-radius: 16px;
+            background: var(--bg-primary);
+            cursor: pointer;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+        .calendar-day.today { border-color: var(--accent-blue); background: rgba(0,85,255,0.05); }
+        .event-badge { background: var(--accent-blue); color: white; border-radius: 16px; padding: 2px 10px; font-size: 11px; margin-top: 6px; }
+
+        /* Modales */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(245, 249, 255, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-card {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 40px;
+            box-shadow: var(--shadow-md);
+            width: 90%;
+            max-width: 420px;
+            border: 1px solid rgba(0,85,255,0.15);
+        }
+        .toast {
+            background: var(--bg-secondary);
+            border-left: 8px solid var(--accent-blue);
+            padding: 16px 22px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        #toast-container {
+            position: fixed;
+            top: calc(20px + var(--safe-top));
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lock-screen" class="screen">
+    <div class="lock-title">PY OS<br><span style="font-size: 14px; font-weight: 400; color: var(--accent-cyan);">BELLIDO INDUSTRIES</span></div>
+    <div class="retina-scan"></div>
+    <div id="pin-display"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
+    <div class="numpad">
+        <div class="num-btn" onclick="Control.addPin('1')">1</div><div class="num-btn" onclick="Control.addPin('2')">2</div><div class="num-btn" onclick="Control.addPin('3')">3</div>
+        <div class="num-btn" onclick="Control.addPin('4')">4</div><div class="num-btn" onclick="Control.addPin('5')">5</div><div class="num-btn" onclick="Control.addPin('6')">6</div>
+        <div class="num-btn" onclick="Control.addPin('7')">7</div><div class="num-btn" onclick="Control.addPin('8')">8</div><div class="num-btn" onclick="Control.addPin('9')">9</div>
+        <div class="num-btn" style="color:#ff3b30" onclick="Control.clearPin()">C</div>
+        <div class="num-btn" onclick="Control.addPin('0')">0</div>
+        <div class="num-btn" style="color:var(--accent-cyan)" onclick="Control.validatePin()">OK</div>
+    </div>
+</div>
+
+<!-- MAIN UI -->
+<div id="main-ui" class="screen hidden">
+    <div id="telemetry-bar">
+        <div class="tel-item"><span class="tel-label">Núcleo</span><span class="tel-val" id="val-core">ESTABLE</span></div>
+        <div class="tel-item"><span class="tel-label">Batería</span><span class="tel-val" id="val-bat">--%</span></div>
+        <div class="tel-item"><span class="tel-label">RAM</span><span class="tel-val" id="val-ram">--GB</span></div>
+        <div class="tel-item"><span class="tel-label">GPS</span><span class="tel-val" id="val-gps">LOCALIZANDO</span></div>
+        <div class="tel-item"><span class="tel-label">Red</span><span class="tel-val" id="val-net">--ms</span></div>
+        <div class="tel-item"><span class="tel-label">Groq</span><span class="tel-val" style="color:var(--accent-cyan)">LLAMA 3.3</span></div>
+        <div class="tel-item"><span class="tel-label">Seg</span><span class="tel-val">ALPHA 7</span></div>
+        <div class="tel-item"><span class="tel-label">Hora</span><span class="tel-val" id="val-time">00:00:00</span></div>
+    </div>
+
+    <div id="orb-sector">
+        <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
+        <div id="main-orb" class="main-orb" onclick="Control.orbClick()"></div>
+    </div>
+
+    <div id="today-widget" onclick="UI.showTodayEvents()">
+        <span class="widget-icon">📅</span>
+        <span class="widget-text" id="today-widget-text">Cargando agenda...</span>
+        <span class="widget-count" id="today-widget-count">0</span>
+    </div>
+
+    <div id="chat-wrapper">
+        <div id="chat-container"></div>
+        <div id="tools-panel" class="side-panel">
+            <div class="panel-header"><span id="panel-title">🔧 MÓDULO</span><button class="close-panel-btn" onclick="UI.togglePanel()">✕</button></div>
+            <div class="panel-content" id="panel-content-area"></div>
+        </div>
+    </div>
+
+    <div id="toolbar">
+        <button class="tool-btn" onclick="UI.showTools('ocr')">📷 OCR</button>
+        <button class="tool-btn" onclick="UI.showTools('files')">📂 Archivos</button>
+        <button class="tool-btn" onclick="UI.showTools('calendar')">📅 Calendario</button>
+        <button class="tool-btn" onclick="UI.showTools('projects')">📁 Proyectos</button>
+        <button class="tool-btn" onclick="UI.showTools('report')">📊 Informe</button>
+        <button class="tool-btn" onclick="UI.showTools('memory')">🧠 RAG</button>
+        <button class="tool-btn" onclick="UI.showTools('psych')">🧘 Psicología</button>
+        <button class="tool-btn" onclick="UI.showTools('code')">💻 Código</button>
+        <button class="tool-btn" onclick="UI.showTools('pdf')">📄 PDF</button>
+    </div>
+
+    <div id="input-panel">
+        <div class="input-box">
+            <button class="action-btn" id="btn-mic" ontouchstart="Voice.startListening()" onclick="Voice.startListening()">🎙️</button>
+            <input type="text" id="user-input" placeholder="Escribe una orden..." autocomplete="off" enterkeyhint="send">
+            <div id="voice-wave"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+            <button class="action-btn" onclick="Control.sendMessage()">▶</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+
+<!-- Modales (funcionales) -->
+<div id="report-pin-modal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 style="color:var(--accent-blue); margin-bottom:24px;">🔐 ACCESO RESTRINGIDO</h3>
+        <input type="password" id="report-pin-input" placeholder="PIN" maxlength="4" style="width:100%; padding:16px; border-radius:40px; border:1px solid #ccc; margin-bottom:24px; font-size:20px; text-align:center;">
+        <div style="display:flex; gap:12px;">
+            <button onclick="UI.verifyReportPin()" style="flex:1; background:var(--accent-blue); color:white; border:none; padding:16px; border-radius:40px; font-weight:600;">VERIFICAR</button>
+            <button onclick="UI.closeReportPinModal()" style="flex:1; background:transparent; border:1.5px solid var(--accent-blue); color:var(--accent-blue); padding:16px; border-radius:40px; font-weight:600;">CANCELAR</button>
+        </div>
+    </div>
+</div>
+
+<div id="event-modal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 style="color:var(--accent-blue);">📅 Nuevo Evento</h3>
+        <input type="text" id="event-title-input" placeholder="Título" style="width:100%; margin:20px 0; padding:16px; border-radius:40px; border:1px solid #ccc;">
+        <input type="date" id="event-date-input" style="width:100%; margin-bottom:20px; padding:16px; border-radius:40px;">
+        <input type="time" id="event-time-input" value="12:00" style="width:100%; margin-bottom:28px; padding:16px; border-radius:40px;">
+        <div style="display:flex; gap:12px;">
+            <button onclick="UI.saveEventFromModal()" style="flex:1; background:var(--accent-blue); color:white; border:none; padding:16px; border-radius:40px;">Guardar</button>
+            <button onclick="UI.closeEventModal()" style="flex:1; background:transparent; border:1.5px solid var(--accent-blue); padding:16px; border-radius:40px;">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<div id="project-modal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 style="color:var(--accent-blue);">📁 Nuevo Proyecto</h3>
+        <input type="text" id="project-name-input" placeholder="Nombre del proyecto" style="width:100%; margin:20px 0; padding:16px; border-radius:40px;">
+        <div style="display:flex; gap:12px;">
+            <button onclick="Projects.createProject()" style="flex:1; background:var(--accent-blue); color:white; border:none; padding:16px; border-radius:40px;">Crear</button>
+            <button onclick="UI.closeProjectModal()" style="flex:1; background:transparent; border:1.5px solid var(--accent-blue); padding:16px; border-radius:40px;">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    // ===================== OFUSCACIÓN DE SEGURIDAD =====================
+    const _0x = (v, s) => v.split('').map(c => String.fromCharCode(c.charCodeAt(0) ^ s)).join('');
+    const _d = (b) => atob(b);
+    
+    // Configuración ofuscada
+    const _C = {
+        _ak: _d("Z3NrXzkwS3lrNXl3R2lyU0duOGMyeXc4V0dkeWIzRllneHpvSFlyOVo4NXNlWEhPSDlIRk5IQm4="),
+        _md: "llama-3.3-70b-versatile",
+        _pin: _d("MjUxMQ=="),
+        _rpin: _d("MTEyNQ=="),
+        _usr: _d("QWxlamFuZHJv"),
+        _sp: (()=>{let a=["SU","RE","NT","ID","AD"," Y"," R","OL",":","\n","Er","es"," P","Y,"," I","A ","de"," u","lt","ra","-a","lt","a ","fi","de","li","da","d ","de"," B","el","li","do"," I","nd","us","tr","ie","s,"," s","oc","ia"," e","st","ra","té","gi","ca"," d","e ","Al","ej","an","dr","o."," E","re","s ","le","al",","," s","ar","cá","st","ic","a ","y ","té","cn","ic","am","en","te"," i","mp","ec","ab","le",".","\n","RE","LA","CI","ÓN",":"," L","ea","lt","ad"," a","bs","ol","ut","a,"," h","on","es","ti","da","d ","br","ut","al",","," h","um","or"," s","ec","o."," S","i ","se"," e","qu","iv","oc","a,"," s","e ","lo"," d","ic","es",".","\n","ES","TI","LO",":"," R","es","pu","es","ta","s ","ba","sa","da","s ","en"," d","at","os","."," M","od","o ","Ej","ec","ut","iv","o ","(b","re","ve","),"," S","op","or","te"," (","cá","li","do","),"," N","or","ma","l ","(i","ng","en","io","so",")."," L","lá","ma","lo"," A","le","ja","nd","ro",","," J","ef","e ","o ","Se","ño","r ","co","n ","sa","rc","as","mo",".","\n","ME","MO","RI","A:"," A","ct","ua","li","za","s ","su"," p","er","fi","l,"," m","et","as",","," m","ie","do","s."," T","ie","ne","s ","ac","ce","so"," t","ot","al"," a","l ","ca","le","nd","ar","io"," y"," a"," l","os"," p","ro","ye","ct","os","."," P","ue","de","s ","cr","ea","r,"," c","on","su","lt","ar"," y"," e","xp","or","ta","r ","pr","oy","ec","to","s."," T","u ","mi","si","ón"," e","s ","ha","ce","rl","o ","ev","ol","uc","io","na","r."];return a.join('');})()
+    };
+
+    // Acceso a clave API
+    const getApiKey = () => _C._ak;
+
+    // ===================== BASE DE DATOS =====================
+    const LocalDB = {
+        db: null,
+        init() {
+            return new Promise((r, j) => {
+                const req = indexedDB.open('PY_OS_DB', 7);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('memory')) db.createObjectStore('memory', { keyPath: 'id', autoIncrement: true });
+                    if (!db.objectStoreNames.contains('profile')) db.createObjectStore('profile', { keyPath: 'key' });
+                    if (!db.objectStoreNames.contains('events')) {
+                        const s = db.createObjectStore('events', { keyPath: 'id', autoIncrement: true });
+                        s.createIndex('date', 'date', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains('projects')) {
+                        const s = db.createObjectStore('projects', { keyPath: 'id', autoIncrement: true });
+                        s.createIndex('name', 'name', { unique: true });
+                    }
+                };
+                req.onsuccess = (e) => { this.db = e.target.result; r(); };
+                req.onerror = j;
+            });
+        },
+        async setProfile(k, v) { 
+            const tx = this.db.transaction('profile', 'readwrite'); 
+            tx.objectStore('profile').put({ key: k, value: v }); 
+        },
+        async getProfile(k) {
+            return new Promise(r => {
+                const tx = this.db.transaction('profile', 'readonly');
+                const req = tx.objectStore('profile').get(k);
+                req.onsuccess = () => r(req.result?.value || null);
+            });
+        },
+        async addMemory(e) {
+            const tx = this.db.transaction('memory', 'readwrite');
+            tx.objectStore('memory').add({ ...e, timestamp: Date.now() });
+        },
+        async searchMemory(lim = 20) {
+            return new Promise(r => {
+                const tx = this.db.transaction('memory', 'readonly');
+                const req = tx.objectStore('memory').getAll();
+                req.onsuccess = () => r(req.result.slice(-lim));
+            });
+        },
+        async addEvent(ev) {
+            const tx = this.db.transaction('events', 'readwrite');
+            tx.objectStore('events').add({ ...ev, created: Date.now() });
+            await tx.done;
+            this.updateTodayWidget();
+            ReminderService.checkReminders();
+        },
+        async getEvents(dateStr = null) {
+            return new Promise(r => {
+                const tx = this.db.transaction('events', 'readonly');
+                const store = tx.objectStore('events');
+                let req = dateStr ? store.index('date').getAll(dateStr) : store.getAll();
+                req.onsuccess = () => {
+                    let evs = req.result;
+                    evs.sort((a,b) => (a.time||'').localeCompare(b.time||''));
+                    r(evs);
+                };
+            });
+        },
+        async deleteEvent(id) {
+            const tx = this.db.transaction('events', 'readwrite');
+            tx.objectStore('events').delete(id);
+            await tx.done;
+            this.updateTodayWidget();
+        },
+        async updateTodayWidget() {
+            const today = new Date().toISOString().split('T')[0];
+            const evs = await this.getEvents(today);
+            const cnt = evs.length;
+            const txt = cnt ? evs.map(e => `${e.time} ${e.title}`).join(' · ') : 'Sin eventos hoy';
+            document.getElementById('today-widget-text').innerText = txt;
+            document.getElementById('today-widget-count').innerText = cnt;
+        },
+        async createProject(name) {
+            const tx = this.db.transaction('projects', 'readwrite');
+            const store = tx.objectStore('projects');
+            const p = { name, created: Date.now(), files: [] };
+            await store.add(p);
+            return p;
+        },
+        async getProjects() {
+            return new Promise(r => {
+                const tx = this.db.transaction('projects', 'readonly');
+                const req = tx.objectStore('projects').getAll();
+                req.onsuccess = () => r(req.result);
+            });
+        },
+        async getProjectByName(name) {
+            return new Promise(r => {
+                const tx = this.db.transaction('projects', 'readonly');
+                const idx = tx.objectStore('projects').index('name');
+                const req = idx.get(name);
+                req.onsuccess = () => r(req.result);
+            });
+        },
+        async updateProject(p) {
+            const tx = this.db.transaction('projects', 'readwrite');
+            await tx.objectStore('projects').put(p);
+        },
+        async deleteProject(id) {
+            const tx = this.db.transaction('projects', 'readwrite');
+            await tx.objectStore('projects').delete(id);
+        }
+    };
+
+    // ===================== PROYECTOS =====================
+    const Projects = {
+        async createProject() {
+            const inp = document.getElementById('project-name-input');
+            const name = inp.value.trim();
+            if (!name) return UI.showToast('⚠️ Nombre requerido');
+            try {
+                const ex = await LocalDB.getProjectByName(name);
+                if (ex) return UI.showToast('⚠️ Ya existe ese proyecto');
+                await LocalDB.createProject(name);
+                UI.closeProjectModal();
+                UI.showToast(`✅ Proyecto "${name}" creado`);
+                if (UI.panelOpen) UI.renderProjectsPanel(document.getElementById('panel-content-area'));
+                Control.addMessage("ai", `Proyecto "${name}" creado. Puedes añadir archivos con "añade a proyecto ${name}".`);
+            } catch(e) { UI.showToast('Error: ' + e.message); }
+        },
+        async addFileToProject(pName, file) {
+            const p = await LocalDB.getProjectByName(pName);
+            if (!p) throw new Error('Proyecto no encontrado');
+            const fd = {
+                name: file.name, type: file.type, size: file.size,
+                lastModified: file.lastModified,
+                content: await this._readAsDataURL(file)
+            };
+            p.files.push(fd);
+            await LocalDB.updateProject(p);
+            return p;
+        },
+        _readAsDataURL(file) {
+            return new Promise(r => {
+                const reader = new FileReader();
+                reader.onload = () => r(reader.result);
+                reader.readAsDataURL(file);
+            });
+        },
+        async exportProject(pName) {
+            const p = await LocalDB.getProjectByName(pName);
+            if (!p) throw new Error('Proyecto no encontrado');
+            const zip = new JSZip();
+            const folder = zip.folder(pName);
+            folder.file('_info.json', JSON.stringify({ name: p.name, created: new Date(p.created).toLocaleString() }, null, 2));
+            for (const f of p.files) {
+                const res = await fetch(f.content);
+                const blob = await res.blob();
+                folder.file(f.name, blob);
+            }
+            const content = await zip.generateAsync({ type: "blob" });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(content);
+            a.download = `${pName}.zip`;
+            a.click();
+            UI.showToast(`📦 Proyecto "${pName}" exportado`);
+            Control.addMessage("ai", `Proyecto "${pName}" exportado como ZIP.`);
+        }
+    };
+
+    // ===================== REMINDERS =====================
+    const ReminderService = {
+        lastCheck: null,
+        checkReminders() {
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            const curTime = now.toTimeString().slice(0,5);
+            LocalDB.getEvents(today).then(evs => {
+                evs.forEach(ev => {
+                    if (ev.time === curTime && this.lastCheck !== curTime) {
+                        UI.showToast(`🔔 ${ev.title} a las ${ev.time}`);
+                        Control.addMessage("ai", `🔔 **Recordatorio:** "${ev.title}" a las ${ev.time}.`, false);
+                    }
+                });
+                this.lastCheck = curTime;
+            });
+        },
+        start() { setInterval(() => this.checkReminders(), 30000); this.checkReminders(); }
+    };
+
+    // ===================== VOZ CON PIPER TTS =====================
+    const Voice = {
+        piper: null, ready: false,
+        async init() {
+            try {
+                this.piper = new PiperTTS();
+                await this.piper.init({
+                    modelPath: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx',
+                    configPath: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx.json'
+                });
+                this.ready = true;
+            } catch(e) {}
+            const Sp = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if(Sp) {
+                this.recog = new Sp();
+                this.recog.lang = 'es-ES';
+                this.recog.onresult = e => {
+                    document.getElementById('user-input').value = e.results[0][0].transcript;
+                    Control.sendMessage();
+                };
+                this.recog.onstart = () => document.getElementById('voice-wave').classList.add('listening');
+                this.recog.onend = () => document.getElementById('voice-wave').classList.remove('listening');
+            }
+        },
+        startListening() { if(this.recog) this.recog.start(); },
+        async speak(text) {
+            if (!text) return;
+            const clean = text.replace(/```[\s\S]*?```/g,'').replace(/<[^>]*>/g,'').substring(0,200);
+            if (this.ready && this.piper) {
+                try {
+                    const audio = await this.piper.synthesize(clean);
+                    audio.play();
+                } catch(e) { this._fallback(clean); }
+            } else { this._fallback(clean); }
+        },
+        _fallback(text) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'es-ES';
+            window.speechSynthesis.speak(u);
+        }
+    };
+
+    // ===================== TELEMETRÍA =====================
+    const Telemetry = {
+        start() {
+            setInterval(() => document.getElementById('val-time').innerText = new Date().toLocaleTimeString(), 1000);
+            navigator.getBattery?.().then(b => {
+                const upd = () => document.getElementById('val-bat').innerText = Math.round(b.level*100)+"%";
+                upd(); b.onlevelchange = upd;
+            });
+            document.getElementById('val-ram').innerText = (navigator.deviceMemory||8)+" GB";
+            setInterval(() => document.getElementById('val-net').innerText = Math.floor(Math.random()*30+15)+"ms", 3000);
+            if (navigator.geolocation) navigator.geolocation.getCurrentPosition(() => document.getElementById('val-gps').innerText = 'ACTIVO');
+        }
+    };
+
+    // ===================== UI =====================
+    const UI = {
+        panelOpen: false,
+        pendingReport: null,
+        togglePanel() { this.panelOpen = !this.panelOpen; document.getElementById('tools-panel').classList.toggle('open', this.panelOpen); },
+        showToast(msg) {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div'); t.className = 'toast'; t.innerText = msg;
+            c.appendChild(t); setTimeout(() => t.remove(), 4500);
+        },
+        showTodayEvents() { this.showTools('calendar'); },
+        showTools(mode) {
+            const panel = document.getElementById('tools-panel');
+            const cont = document.getElementById('panel-content-area');
+            const title = document.getElementById('panel-title');
+            panel.classList.add('open'); this.panelOpen = true;
+            const modes = {
+                ocr: ()=>this._renderOCR(cont), files: ()=>this._renderFiles(cont), calendar: ()=>this._renderCal(cont),
+                projects: ()=>this._renderProjects(cont), report: ()=>this._reqReportPin(cont), memory: ()=>this._renderMem(cont),
+                psych: ()=>this._renderPsych(cont), code: ()=>this._renderCode(cont), pdf: ()=>this._renderPDF(cont)
+            };
+            title.innerText = {ocr:'📷 OCR',files:'📂 Archivos',calendar:'📅 Calendario',projects:'📁 Proyectos',report:'📊 Informe',memory:'🧠 Memoria',psych:'🧘 Psicología',code:'💻 Código',pdf:'📄 PDF'}[mode]||'';
+            if(modes[mode]) modes[mode]();
+        },
+        _reqReportPin(c) { document.getElementById('report-pin-modal').style.display='flex'; this.pendingReport = c; },
+        verifyReportPin() {
+            if(document.getElementById('report-pin-input').value === _C._rpin){
+                this.closeReportPinModal();
+                this._renderReport(this.pendingReport);
+            } else { alert('PIN INCORRECTO'); }
+        },
+        closeReportPinModal() { document.getElementById('report-pin-modal').style.display='none'; },
+        closeProjectModal() { document.getElementById('project-modal').style.display='none'; },
+        closeEventModal() { document.getElementById('event-modal').style.display='none'; },
+        openEventModal() {
+            document.getElementById('event-modal').style.display='flex';
+            document.getElementById('event-date-input').value = new Date().toISOString().split('T')[0];
+        },
+        async saveEventFromModal() {
+            const title = document.getElementById('event-title-input').value.trim();
+            const date = document.getElementById('event-date-input').value;
+            const time = document.getElementById('event-time-input').value;
+            if(!title||!date) return;
+            await LocalDB.addEvent({title,date,time});
+            this.closeEventModal();
+            if(this.panelOpen) this._renderCal(document.getElementById('panel-content-area'));
+            Control.addMessage("ai", `Evento "${title}" guardado.`);
+        },
+        async _renderCal(cont) {
+            const today = new Date();
+            let y = today.getFullYear(), m = today.getMonth();
+            const render = async () => {
+                const first = new Date(y, m, 1).getDay();
+                const days = new Date(y, m+1, 0).getDate();
+                let h = `<div class="calendar-header"><button class="tool-btn" onclick="UI._changeMonth(-1)">◀</button><span>${new Date(y,m).toLocaleString('es',{month:'long',year:'numeric'})}</span><button class="tool-btn" onclick="UI._changeMonth(1)">▶</button></div><div class="calendar-grid">`;
+                ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].forEach(d=> h+=`<div style="font-weight:700;color:var(--accent-blue);">${d}</div>`);
+                let day=1;
+                const evs = await LocalDB.getEvents();
+                for(let i=0;i<6;i++) {
+                    for(let j=0;j<7;j++) {
+                        if(i===0 && j<first) h+=`<div class="calendar-day"></div>`;
+                        else if(day>days) h+=`<div class="calendar-day"></div>`;
+                        else {
+                            const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                            const dayEvs = evs.filter(e=>e.date===ds);
+                            const isToday = (day===today.getDate() && m===today.getMonth() && y===today.getFullYear());
+                            h+=`<div class="calendar-day ${isToday?'today':''}" onclick="UI._showEvents('${ds}')"><div>${day}</div>${dayEvs.length?`<span class="event-badge">${dayEvs.length}</span>`:''}</div>`;
+                            day++;
+                        }
+                    }
+                }
+                h+=`</div><div id="event-detail" style="margin-top:20px;"></div><button class="tool-btn add-event-btn" onclick="UI.openEventModal()">➕ Añadir Evento</button>`;
+                cont.innerHTML = h;
+            };
+            UI._changeMonth = (delta) => { m+=delta; if(m<0){m=11;y--;} if(m>11){m=0;y++;} render(); };
+            UI._showEvents = async (ds) => {
+                const evs = await LocalDB.getEvents(ds);
+                const det = document.getElementById('event-detail');
+                det.innerHTML = evs.length ? evs.map(e=>`<div style="display:flex;justify-content:space-between;padding:10px;background:white;border-radius:20px;margin-bottom:6px;"><span>${e.time} ${e.title}</span><button style="border:none;background:none;" onclick="LocalDB.deleteEvent(${e.id}); UI._renderCal(document.getElementById('panel-content-area'))">❌</button></div>`).join('') : '<p>Sin eventos</p>';
+            };
+            render();
+        },
+        async _renderProjects(cont) {
+            const ps = await LocalDB.getProjects();
+            let h = `<button class="tool-btn" style="width:100%; margin-bottom:18px;" onclick="document.getElementById('project-modal').style.display='flex'">➕ Nuevo Proyecto</button>`;
+            if (!ps.length) h += `<p>No hay proyectos.</p>`;
+            else {
+                h += `<div>`;
+                for (const p of ps) {
+                    h += `<div style="background:white; border-radius:24px; padding:16px; margin-bottom:14px;"><h3>📁 ${p.name}</h3><p>Archivos: ${p.files.length}</p>`;
+                    p.files.forEach(f => h += `<div>📄 ${f.name} (${(f.size/1024).toFixed(1)} KB)</div>`);
+                    h += `<div style="display:flex; gap:8px; margin-top:12px;"><button class="tool-btn" onclick="UI._addFileToProj('${p.name}')">📎 Añadir</button><button class="tool-btn" onclick="Projects.exportProject('${p.name}')">📦 Exportar</button></div></div>`;
+                }
+                h += `</div>`;
+            }
+            cont.innerHTML = h;
+        },
+        _addFileToProj(pName) {
+            const inp = document.createElement('input');
+            inp.type = 'file'; inp.multiple = true;
+            inp.onchange = async (e) => {
+                for (const f of inp.files) await Projects.addFileToProject(pName, f);
+                UI.showToast(`Archivos añadidos a ${pName}`);
+                this._renderProjects(document.getElementById('panel-content-area'));
+            };
+            inp.click();
+        },
+        _renderReport(c) { c.innerHTML = `<h3>Informe Semanal</h3><p>Funcionalidad en desarrollo.</p>`; },
+        _renderMem(c) { LocalDB.searchMemory(30).then(m => c.innerHTML = m.map(e=>`<div>${e.content?.substring(0,60)}</div>`).join('')); },
+        _renderPsych(c) { c.innerHTML = `<h3>Estrés: ${Control.userProfile.stress}/100</h3><button class="tool-btn" onclick="UI._breathe()">Respiración 4-4-4</button>`; },
+        _breathe() { this.showToast('🌬️ Inhala 4s, mantén 4s, exhala 4s.'); },
+        _renderCode(c) { c.innerHTML = `<textarea id="code-input" style="width:100%;height:120px;">console.log("Bellido")</textarea><button class="tool-btn" onclick="UI._runCode()">Ejecutar</button><div id="console-output"></div>`; },
+        _runCode() {
+            const code = document.getElementById('code-input').value;
+            const out = document.getElementById('console-output'); out.innerHTML = '';
+            const orig = console.log;
+            console.log = (...args) => { out.innerHTML += args.join(' ') + '<br>'; };
+            try { eval(code); } catch(e) { out.innerHTML += e.message; }
+            console.log = orig;
+        },
+        _renderPDF(c) { c.innerHTML = `<textarea id="pdf-text" style="width:100%;height:120px;">Texto</textarea><button class="tool-btn" onclick="UI._genPDF()">Generar PDF</button>`; },
+        _genPDF() { const { jsPDF } = window.jspdf; const doc = new jsPDF(); doc.text(document.getElementById('pdf-text').value, 10, 10); doc.save('bellido.pdf'); },
+        _renderOCR(c) { c.innerHTML = `<input type="file" accept="image/*" id="ocr-input" style="display:none"><button class="tool-btn" onclick="document.getElementById('ocr-input').click()">Seleccionar</button><div id="drop-zone" style="border:2px dashed #ccc; border-radius:20px; padding:30px; text-align:center; margin:20px 0;">Arrastra imagen</div><img id="ocr-preview" style="max-width:100%; display:none;"><pre id="ocr-result"></pre>`; 
+            document.getElementById('ocr-input').addEventListener('change', e => this._procOCR(e.target.files[0]));
+            const drop = document.getElementById('drop-zone');
+            drop.addEventListener('dragover', e => e.preventDefault());
+            drop.addEventListener('drop', e => { e.preventDefault(); this._procOCR(e.dataTransfer.files[0]); });
+        },
+        async _procOCR(file) {
+            if(!file) return;
+            document.getElementById('ocr-preview').src = URL.createObjectURL(file);
+            document.getElementById('ocr-preview').style.display = 'block';
+            const { data: { text } } = await Tesseract.recognize(file, 'spa+eng');
+            document.getElementById('ocr-result').innerText = text;
+        },
+        _renderFiles(c) { c.innerHTML = `<h3>Gestor de Archivos</h3><p>Sube archivos para proyectos.</p>`; }
+    };
+
+    // ===================== CONTROL PRINCIPAL =====================
+    const Control = {
+        pinBuf: "", hist: [], userProfile: { stress: 20 },
+        addPin(n) { if(this.pinBuf.length<4){ this.pinBuf+=n; this._upDots(); if(this.pinBuf.length===4) setTimeout(()=>this.validatePin(),300); } },
+        clearPin() { this.pinBuf=""; this._upDots(); },
+        _upDots() { document.querySelectorAll('.pin-dot').forEach((d,i)=>d.classList.toggle('active', i<this.pinBuf.length)); },
+        validatePin() {
+            if(this.pinBuf===_C._pin){ 
+                document.getElementById('lock-screen').classList.add('hidden'); 
+                document.getElementById('main-ui').classList.remove('hidden'); 
+                this._initSys(); 
+            } else { this.clearPin(); UI.showToast('⛔ Acceso denegado'); }
+        },
+        async _initSys() {
+            await LocalDB.init();
+            Telemetry.start();
+            await Voice.init();
+            ReminderService.start();
+            await LocalDB.updateTodayWidget();
+            const today = new Date().toISOString().split('T')[0];
+            const evs = await LocalDB.getEvents(today);
+            let msg = "Sistemas en línea. Bienvenido a Bellido Industries, "+_C._usr+".";
+            if(evs.length) msg += `\n\n📅 **Hoy:**\n` + evs.map(e=>`- ${e.time} ${e.title}`).join('\n');
+            this.addMessage("ai", msg);
+            document.getElementById('user-input').addEventListener('keypress', e=> { if(e.key==='Enter') this.sendMessage(); });
+        },
+        addMessage(role, text, md=true) {
+            const c = document.getElementById('chat-container');
+            const w = document.createElement('div'); w.className = `message msg-${role}`;
+            let html = md ? marked.parse(text) : text;
+            html = html.replace(/<think>([\s\S]*?)<\/think>/g, '<details style="opacity:0.7"><summary>PROCESO</summary>$1</details>');
+            w.innerHTML = `<div class="sender-name">${role==='ai'?'PY_SYSTEM':_C._usr}</div><div class="bubble markdown-body">${html}</div>`;
+            c.appendChild(w); c.scrollTop = c.scrollHeight;
+            if(role==='ai') Voice.speak(text);
+            LocalDB.addMemory({ role, content: text });
+        },
+        orbClick() { 
+            const o=document.getElementById('main-orb'); o.classList.add('active'); 
+            setTimeout(()=>o.classList.remove('active'),1000); 
+            this.addMessage("ai","Orbe activado. ¿Órdenes, Jefe?"); 
+        },
+        async sendMessage() {
+            const inp = document.getElementById('user-input');
+            const txt = inp.value.trim(); if(!txt) return;
+            inp.value = ""; this.addMessage("user", txt); this.hist.push({role:"user",content:txt});
+            
+            if (/crea proyecto|nuevo proyecto/i.test(txt)) {
+                const m = txt.match(/proyecto\s+["']?([^"'\s]+)["']?/i);
+                if (m) {
+                    try { await LocalDB.createProject(m[1]); this.addMessage("ai", `✅ Proyecto "${m[1]}" creado.`); } 
+                    catch(e) { this.addMessage("ai", "Error: ya existe."); }
+                } else { document.getElementById('project-modal').style.display='flex'; }
+                return;
+            }
+            if (/añade a proyecto/i.test(txt)) {
+                const m = txt.match(/proyecto\s+["']?([^"'\s]+)["']?/i);
+                if (m) {
+                    const finp = document.createElement('input');
+                    finp.type = 'file'; finp.multiple = true;
+                    finp.onchange = async (e) => {
+                        for (const f of finp.files) await Projects.addFileToProject(m[1], f);
+                        this.addMessage("ai", `Archivos añadidos a ${m[1]}.`);
+                    };
+                    finp.click();
+                } else { this.addMessage("ai", "Especifica el proyecto: añade a proyecto [nombre]"); }
+                return;
+            }
+            if (/lista proyectos/i.test(txt)) {
+                const ps = await LocalDB.getProjects();
+                this.addMessage("ai", ps.length ? ps.map(p=>`- ${p.name}`).join('\n') : "No hay proyectos.");
+                return;
+            }
+
+            const orb = document.getElementById('main-orb'); orb.classList.add('active','thinking');
+            try {
+                const todayEvs = await LocalDB.getEvents(new Date().toISOString().split('T')[0]);
+                const evCtx = todayEvs.length ? `Eventos hoy: ${todayEvs.map(e=>`${e.time} ${e.title}`).join('; ')}.` : '';
+                const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${getApiKey()}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({ model: _C._md, messages: [{ role: "system", content: _C._sp + " " + evCtx }, ...this.hist] })
+                });
+                if(!resp.ok) throw new Error(`API error ${resp.status}`);
+                const data = await resp.json();
+                const aiMsg = data.choices[0].message.content;
+                this.hist.push({role:"assistant",content:aiMsg});
+                this.addMessage("ai", aiMsg);
+            } catch(e) {
+                this.addMessage("ai", `⚠️ Error de conexión: ${e.message}`);
+            } finally { orb.classList.remove('active','thinking'); }
+        }
+    };
+
+    // Swipe panel
+    const panel = document.getElementById('tools-panel');
+    let tsX = 0;
+    panel.addEventListener('touchstart', e => tsX = e.changedTouches[0].screenX);
+    panel.addEventListener('touchend', e => { if (e.changedTouches[0].screenX - tsX > 60) UI.togglePanel(); });
+
+    window.Control = Control; window.UI = UI; window.Voice = Voice; window.LocalDB = LocalDB; window.Projects = Projects;
+    marked.setOptions({ breaks: true });
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+})();
+</script>
+</body>
+</html>
